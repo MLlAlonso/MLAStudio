@@ -14,11 +14,21 @@
   <meta property="og:title"
     content="Marketing, Landing & Automation: Transformamos conceptos en presencia online profesional">
   <meta property="og:description" content="Mientras otros solo te dan un link, nosotros te damos presencia">
+  <meta property="og:image"
+    content="https://raw.githubusercontent.com/MLlAlonso/MLAStudio/refs/heads/main/assets/img/mla_header.png">
+  <meta property="og:image:secure_url"
+    content="https://raw.githubusercontent.com/MLlAlonso/MLAStudio/refs/heads/main/assets/img/mla_header.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="MLA Studio - Desarrollo de software y soluciones digitales">
+
   <meta name="twitter:title"
     content="Marketing, Landing & Automation: Transformamos conceptos en presencia online profesional">
   <meta name="twitter:description" content="Mientras otros solo te dan un link, nosotros te damos presencia">
   <meta name="theme-color" content="#388E3C">
-
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image"
+    content="https://raw.githubusercontent.com/MLlAlonso/MLAStudio/refs/heads/main/assets/img/mla_header.png">
+  <meta name="twitter:image:alt" content="MLA Studio - Desarrollo de software y soluciones digitales">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
