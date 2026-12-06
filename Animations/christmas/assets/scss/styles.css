@@ -367,7 +367,7 @@ body.tree-complete .formation__hint {
   position: relative;
   width: 100%;
   padding: 65px 65px 60px;
-  background: rgba(5, 17, 12, 0.91);
+  background: rgba(5, 17, 12, 0.1);
   border: 1px solid rgba(217, 189, 124, 0.28);
   border-radius: 5px;
   backdrop-filter: blur(22px);
@@ -624,10 +624,11 @@ body.tree-complete .formation__hint {
   }
   .formation {
     min-height: 120svh;
-    padding-bottom: 120px;
+    padding: 0 18px 120px;
   }
   .formation__content {
     padding: 25px 18px;
+    max-width: 100%;
   }
   .formation h2 {
     font-size: 34px;
@@ -666,6 +667,29 @@ body.tree-complete .formation__hint {
     flex-direction: column;
     gap: 18px;
     padding: 35px 15px;
+  }
+}
+@media (max-width: 380px) {
+  .header {
+    padding: 0 5%;
+  }
+  .header__edition {
+    font-size: 6px;
+    letter-spacing: 0.7px;
+  }
+  .intro h1 {
+    font-size: 42px;
+  }
+  .eyebrow {
+    gap: 8px;
+    font-size: 7px;
+    letter-spacing: 2px;
+  }
+  .eyebrow span {
+    width: 17px;
+  }
+  .message__card {
+    padding: 48px 17px 40px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

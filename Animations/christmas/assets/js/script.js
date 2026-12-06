@@ -1,53 +1,42 @@
-
-// ==========================================
-// MLA STUDIO — THE MAGIC OF CHRISTMAS
-// ADVANCED PARTICLE EXPERIENCE
-// ==========================================
-
 document.addEventListener('DOMContentLoaded', () => {
-
     const canvas = document.getElementById('experienceCanvas');
-    const ctx = canvas.getContext('2d');
+    if (!canvas) return;
 
+    const ctx = canvas.getContext('2d', {
+        alpha: true
+    });
+
+    if (!ctx) return;
     const body = document.body;
-
     const startButton = document.getElementById('startButton');
-
     const formationContent = document.getElementById('formationContent');
     const messageSection = document.getElementById('message');
     const message = document.querySelector('.message__inner');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const reducedMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-
-    // ======================================
-    // GLOBAL STATE
-    // ======================================
+    const TREE_DURATION = reducedMotion ? 0 : 7500;
+    const TREE_HEIGHT = 410;
+    const TREE_RADIUS = 178;
+    const isMobile = () => width <= 700;
+    const isSmallMobile = () => width <= 380;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = 1;
-
     let started = false;
     let startTime = 0;
     let treeProgress = 0;
-
     let snowflakes = [];
     let treeParticles = [];
     let ornaments = [];
     let lights = [];
     let ambientParticles = [];
-
     let animationFrame = null;
-
-    const TREE_DURATION = reducedMotion ? 0 : 7500;
-
-
-    // ======================================
-    // HELPERS
-    // ======================================
+    let isPageVisible = !document.hidden;
+    let shootingStar = null;
+    let nextShootingStar = 0;
+    let lastFrameTime = 0;
+    const FRAME_INTERVAL = 1000 / 60;
 
     const random = (min, max) => {
         return Math.random() * (max - min) + min;
@@ -61,526 +50,272 @@ document.addEventListener('DOMContentLoaded', () => {
         return 1 - Math.pow(1 - value, 3);
     }
 
-
-    // ======================================
-    // CANVAS RESIZE
-    // ======================================
+    function easeOutBack(value) {
+        const c1 = 1.35;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(value - 1, 3) + c1 * Math.pow(value - 1, 2);
+    }
 
     function resizeCanvas() {
-
         width = window.innerWidth;
         height = window.innerHeight;
-
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-
+        const pixelRatioLimit = width <= 700 ? 1.5 : 1.75;
+        dpr = Math.min(window.devicePixelRatio || 1, pixelRatioLimit);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
         canvas.style.width = `${width}px`;
         canvas.style.height = `${height}px`;
-
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
         createSnow();
         createTree();
         createAmbientParticles();
-
     }
 
-
-    // ======================================
-    // SNOW SYSTEM
-    // ======================================
-
     function createSnow() {
-
-        const amount = Math.min(
-            Math.floor(width * height / 5500),
-            230
-        );
-
+        const area = width * height;
+        const amount = Math.min(Math.floor(area / 6500), width <= 700 ? 95 : 190);
         snowflakes = [];
 
         for (let i = 0; i < amount; i++) {
-
             snowflakes.push({
-
                 x: random(0, width),
                 y: random(0, height),
-
-                radius: random(.5, 2.5),
-
-                speed: random(.35, 1.5),
-
-                wind: random(-.35, .35),
-
-                opacity: random(.15, .7),
-
+                radius: random(.5, 2.3),
+                speed: random(.35, 1.4),
+                wind: random(-.3, .3),
+                opacity: random(.18, .65),
                 phase: random(0, Math.PI * 2),
-
                 depth: random(.4, 1.4)
-
             });
-
         }
-
     }
 
-
     function drawSnow(time) {
+        ctx.fillStyle = '#ffffff';
 
         snowflakes.forEach(snow => {
-
-            const sway = Math.sin(
-                time * .0007 + snow.phase
-            ) * .35;
-
+            const sway = Math.sin(time * .0007 + snow.phase) * .35;
             snow.x += (snow.wind + sway) * snow.depth;
             snow.y += snow.speed * snow.depth;
 
             if (snow.y > height + 5) {
-
                 snow.y = -5;
                 snow.x = random(0, width);
-
             }
 
             if (snow.x > width) snow.x = 0;
             if (snow.x < 0) snow.x = width;
-
+            ctx.globalAlpha = snow.opacity;
             ctx.beginPath();
-
-            ctx.arc(
-                snow.x,
-                snow.y,
-                snow.radius * snow.depth,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.fillStyle = `rgba(255,255,255,${snow.opacity})`;
-
+            ctx.arc(snow.x, snow.y, snow.radius * snow.depth, 0, Math.PI * 2);
             ctx.fill();
-
         });
 
+        ctx.globalAlpha = 1;
     }
-
-
-    // ======================================
-    // AMBIENT GOLD PARTICLES
-    // ======================================
 
     function createAmbientParticles() {
-
         ambientParticles = [];
+        const amount = width <= 700 ? 20 : 38;
 
-        for (let i = 0; i < 40; i++) {
-
+        for (let i = 0; i < amount; i++) {
             ambientParticles.push({
-
                 x: random(0, width),
                 y: random(0, height),
-
-                size: random(.8, 2.5),
-
-                speed: random(.15, .5),
-
+                size: random(.8, 2.2),
                 phase: random(0, Math.PI * 2),
-
-                opacity: random(.2, .65)
-
+                opacity: random(.2, .6)
             });
-
         }
-
     }
-
 
     function drawAmbientParticles(time) {
-
         ambientParticles.forEach(particle => {
-
-            const movement = Math.sin(
-                time * .0005 + particle.phase
-            );
-
+            const movement = Math.sin(time * .0005 + particle.phase);
             const x = particle.x + movement * 12;
-
-            const y = particle.y +
-                Math.sin(time * .0003 + particle.phase) * 15;
-
-            const alpha = particle.opacity *
-                (.6 + Math.sin(time * .002 + particle.phase) * .4);
-
+            const y = particle.y + Math.sin(time * .0003 + particle.phase) * 15;
+            const alpha = particle.opacity * (.6 + Math.sin(time * .002 + particle.phase) * .4);
+            ctx.globalAlpha = alpha;
             ctx.beginPath();
-
-            ctx.arc(
-                x,
-                y,
-                particle.size,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.fillStyle = `rgba(217,189,124,${alpha})`;
-
-            ctx.shadowColor = '#d9bd7c';
-            ctx.shadowBlur = 12;
-
+            ctx.arc(x, y, particle.size, 0, Math.PI * 2);
+            ctx.fillStyle = '#d9bd7c';
             ctx.fill();
-
-            ctx.shadowBlur = 0;
-
         });
 
+        ctx.globalAlpha = 1;
     }
 
-
-    // ======================================
-    // SHOOTING STARS
-    // ======================================
-
-    let shootingStar = null;
-    let nextShootingStar = 0;
-
     function drawShootingStars(time) {
-
         if (!shootingStar && time > nextShootingStar) {
-
             shootingStar = {
-
                 x: random(width * .1, width * .9),
                 y: random(0, height * .3),
-
                 length: random(70, 130),
-
                 speed: random(7, 12),
-
                 opacity: 1
-
             };
 
-            nextShootingStar = time + random(7000, 14000);
-
+            nextShootingStar = time + random(8000, 15000);
         }
 
         if (!shootingStar) return;
-
         const star = shootingStar;
-
         star.x += star.speed;
         star.y += star.speed * .45;
-
         star.opacity -= .009;
 
-        const gradient = ctx.createLinearGradient(
-            star.x,
-            star.y,
-            star.x - star.length,
-            star.y - star.length * .45
-        );
-
-        gradient.addColorStop(0, `rgba(244,223,170,${star.opacity})`);
+        const gradient = ctx.createLinearGradient(star.x, star.y, star.x - star.length, star.y - star.length * .45);
+        gradient.addColorStop(0, `rgba(244,223,170,${Math.max(0, star.opacity)})`);
         gradient.addColorStop(1, 'rgba(244,223,170,0)');
-
         ctx.beginPath();
-
         ctx.moveTo(star.x, star.y);
-
-        ctx.lineTo(
-            star.x - star.length,
-            star.y - star.length * .45
-        );
-
+        ctx.lineTo(star.x - star.length, star.y - star.length * .45);
         ctx.strokeStyle = gradient;
         ctx.lineWidth = 2;
-
-        ctx.shadowColor = '#f4dfaa';
-        ctx.shadowBlur = 10;
-
         ctx.stroke();
 
-        ctx.shadowBlur = 0;
-
-        if (star.opacity <= 0) {
+        if (star.opacity <= 0 || star.x > width + 150 || star.y > height + 100) {
             shootingStar = null;
         }
-
     }
 
-
-    // ======================================
-    // TREE GEOMETRY
-    // ======================================
-
     function createTree() {
-
         treeParticles = [];
         ornaments = [];
         lights = [];
 
-        const particleAmount = width < 600 ? 430 : 850;
-
-        // TREE BODY
+        const particleAmount = width <= 700 ? 380 : 780;
 
         for (let i = 0; i < particleAmount; i++) {
-
             const vertical = Math.random();
-
             const angle = random(0, Math.PI * 2);
-
             const radial = Math.sqrt(Math.random());
-
-            // Narrow at the top, wide at the bottom.
-
-            const treeRadius = vertical * 150;
-
+            const treeRadius = vertical * TREE_RADIUS;
             const x = Math.cos(angle) * treeRadius * radial;
             const z = Math.sin(angle) * treeRadius * radial;
-
-            const y = -195 + vertical * 365;
+            const y = -TREE_HEIGHT / 2 + vertical * TREE_HEIGHT;
 
             treeParticles.push({
-
-                x,
-                y,
-                z,
-
+                x, y, z,
                 startX: random(-width * .5, width * .5),
-
                 startY: random(height * .6, height * 1.5),
-
                 startZ: random(-400, 400),
-
                 size: random(.7, 2.1),
-
-                color: Math.random() > .86
-                    ? '#d9bd7c'
-                    : Math.random() > .5
-                        ? '#1c8f6a'
-                        : '#42bd91',
-
+                color: Math.random() > .86 ? '#d9bd7c' : Math.random() > .5 ? '#1c8f6a' : '#42bd91',
                 delay: random(0, .4)
-
             });
-
         }
 
-
-        // GOLDEN ORNAMENTS
-
-        const ornamentCount = 34;
+        const ornamentCount = 38;
 
         for (let i = 0; i < ornamentCount; i++) {
-
             const vertical = random(.12, .98);
-
             const angle = random(0, Math.PI * 2);
-
-            const radius = vertical * 150 * 1.02;
+            const radius = vertical * TREE_RADIUS * 1.02;
 
             ornaments.push({
-
                 x: Math.cos(angle) * radius,
-
-                y: -195 + vertical * 365,
-
+                y: -TREE_HEIGHT / 2 + vertical * TREE_HEIGHT,
                 z: Math.sin(angle) * radius,
-
                 size: random(3.5, 6.5),
-
                 delay: random(.35, .8),
-
-                color: i % 3 === 0
-                    ? '#f4dfaa'
-                    : '#d9bd7c'
-
+                color: i % 3 === 0 ? '#f4dfaa' : '#d9bd7c'
             });
-
         }
 
-
-        // SPIRAL CHRISTMAS LIGHTS
-
-        for (let i = 0; i < 100; i++) {
-
-            const vertical = .06 + (i / 100) * .92;
-
+        for (let i = 0; i < 110; i++) {
+            const vertical = .06 + (i / 110) * .92;
             const angle = vertical * Math.PI * 10;
-
-            const radius = vertical * 150 * 1.04;
+            const radius = vertical * TREE_RADIUS * 1.04;
 
             lights.push({
-
                 x: Math.cos(angle) * radius,
-
-                y: -195 + vertical * 365,
-
+                y: -TREE_HEIGHT / 2 + vertical * TREE_HEIGHT,
                 z: Math.sin(angle) * radius,
-
                 size: random(1.5, 2.8),
-
                 delay: random(.5, .95),
-
                 phase: random(0, Math.PI * 2)
-
             });
-
         }
-
     }
-
-
-    // ======================================
-    // TREE POSITION
-    // ======================================
 
     function getTreePosition() {
-
         const desktop = width > 900;
+        const tablet = width > 700 && width <= 900;
+        let scale;
 
-        return {
+        if (desktop) {
+            scale = Math.min(1.12, height / 690);
+        } else if (tablet) {
+            scale = Math.min(.88, height / 760);
+        } else {
+            scale = Math.min(isSmallMobile() ? .59 : .68, height / 760);
+        }
 
-            x: desktop ? width * .76 : width * .5,
-
-            y: height * .50,
-
-            scale: desktop
-                ? Math.min(.88, height / 850)
-                : width < 600
-                    ? .57
-                    : .72
-
-        };
-
+        const x = desktop ? width * .76 : width * .5;
+        const y = desktop ? height * .47 : height * .45;
+        return { x, y, scale };
     }
 
-
-    // ======================================
-    // 3D PROJECTION
-    // ======================================
-
     function project(x, y, z, rotation, center, scale) {
-
         const cos = Math.cos(rotation);
         const sin = Math.sin(rotation);
-
         const rotatedX = x * cos + z * sin;
         const rotatedZ = z * cos - x * sin;
-
-        const perspective = 1 + rotatedZ / 1000;
-
+        const perspective = 1 + rotatedZ / 1200;
         const depthScale = Math.max(.55, perspective);
 
         return {
-
             x: center.x + rotatedX * scale * depthScale,
-
             y: center.y + y * scale * depthScale,
-
             depth: rotatedZ
-
         };
-
     }
 
-
-    // ======================================
-    // TREE GLOW
-    // ======================================
-
-    function drawTreeGlow(center, time) {
-
+    function drawTreeGlow(center, time, scale) {
         const pulse = 1 + Math.sin(time * .001) * .05;
-
-        const radius = 260 * pulse;
-
-        const glow = ctx.createRadialGradient(
-            center.x,
-            center.y,
-            5,
-            center.x,
-            center.y,
-            radius
-        );
-
-        glow.addColorStop(0, 'rgba(28,143,106,.17)');
+        const radius = 310 * scale * pulse;
+        const glow = ctx.createRadialGradient(center.x, center.y, 5, center.x, center.y, radius);
+        glow.addColorStop(0, 'rgba(28,143,106,.18)');
         glow.addColorStop(.45, 'rgba(28,143,106,.07)');
         glow.addColorStop(1, 'rgba(28,143,106,0)');
-
         ctx.beginPath();
-
-        ctx.arc(
-            center.x,
-            center.y,
-            radius,
-            0,
-            Math.PI * 2
-        );
-
+        ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
         ctx.fillStyle = glow;
         ctx.fill();
-
     }
 
-
-    // ======================================
-    // TREE PARTICLES
-    // ======================================
-
     function drawTreeParticles(time, rotation, center, scale) {
+        const sortedParticles = [];
 
-        const sortedParticles = treeParticles.map(particle => {
+        for (let i = 0; i < treeParticles.length; i++) {
+            const particle = treeParticles[i];
+            const localProgress = clamp((treeProgress - particle.delay) / (1 - particle.delay));
 
-            const localProgress = clamp(
-                (treeProgress - particle.delay) /
-                (1 - particle.delay)
-            );
+            if (localProgress <= 0) continue;
 
             const progress = easeOutCubic(localProgress);
+            const x = particle.startX + (particle.x - particle.startX) * progress;
+            const y = particle.startY + (particle.y - particle.startY) * progress;
+            const z = particle.startZ + (particle.z - particle.startZ) * progress;
+            const point = project(x, y, z, rotation, center, scale);
 
-            const x = particle.startX +
-                (particle.x - particle.startX) * progress;
-
-            const y = particle.startY +
-                (particle.y - particle.startY) * progress;
-
-            const z = particle.startZ +
-                (particle.z - particle.startZ) * progress;
-
-            const point = project(
-                x,
-                y,
-                z,
-                rotation,
-                center,
-                scale
-            );
-
-            return {
-
-                ...point,
-
+            sortedParticles.push({
+                x: point.x,
+                y: point.y,
+                depth: point.depth,
                 particle,
-
                 progress
+            });
 
-            };
+        }
 
-        }).sort((a, b) => a.depth - b.depth);
+        sortedParticles.sort((a, b) => a.depth - b.depth);
 
-
-        sortedParticles.forEach(item => {
-
-            const depthOpacity = clamp(
-                1 + item.depth / 500,
-                .35,
-                1
-            );
-
+        for (let i = 0; i < sortedParticles.length; i++) {
+            const item = sortedParticles[i];
+            const depthOpacity = clamp(1 + item.depth / 500, .35, 1);
             ctx.globalAlpha = item.progress * depthOpacity;
-
             ctx.beginPath();
 
             ctx.arc(
@@ -592,29 +327,16 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
             ctx.fillStyle = item.particle.color;
-
             ctx.fill();
-
-        });
+        }
 
         ctx.globalAlpha = 1;
-
     }
 
-
-    // ======================================
-    // ORNAMENTS
-    // ======================================
-
     function drawOrnaments(time, rotation, center, scale) {
-
         ornaments.forEach(ornament => {
-
             const progress = easeOutCubic(
-                clamp(
-                    (treeProgress - ornament.delay) /
-                    (1 - ornament.delay)
-                )
+                clamp((treeProgress - ornament.delay) / (1 - ornament.delay))
             );
 
             if (progress <= 0) return;
@@ -629,9 +351,6 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
             const radius = ornament.size * scale * progress;
-
-            // Outer glow
-
             ctx.beginPath();
 
             ctx.arc(
@@ -644,9 +363,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ctx.fillStyle = 'rgba(217,189,124,.13)';
             ctx.fill();
-
-
-            // Metallic gradient
 
             const gradient = ctx.createRadialGradient(
                 point.x - radius * .35,
@@ -661,7 +377,6 @@ document.addEventListener('DOMContentLoaded', () => {
             gradient.addColorStop(.35, '#f4dfaa');
             gradient.addColorStop(.75, ornament.color);
             gradient.addColorStop(1, '#71552d');
-
             ctx.beginPath();
 
             ctx.arc(
@@ -673,12 +388,7 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
             ctx.fillStyle = gradient;
-
             ctx.fill();
-
-
-            // Small highlight
-
             ctx.beginPath();
 
             ctx.arc(
@@ -691,26 +401,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ctx.fillStyle = 'rgba(255,255,255,.8)';
             ctx.fill();
-
         });
-
     }
 
-
-    // ======================================
-    // SPIRAL LIGHTS
-    // ======================================
-
     function drawLights(time, rotation, center, scale) {
-
         lights.forEach(light => {
-
-            const progress = easeOutCubic(
-                clamp(
-                    (treeProgress - light.delay) /
-                    (1 - light.delay)
-                )
-            );
+            const progress = easeOutCubic(clamp((treeProgress - light.delay) / (1 - light.delay)));
 
             if (progress <= 0) return;
 
@@ -723,15 +419,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 scale
             );
 
-            const blink = .55 +
-                Math.sin(time * .003 + light.phase) * .45;
-
+            const blink = .55 + Math.sin(time * .003 + light.phase) * .45;
             const radius = light.size * scale;
-
             ctx.globalAlpha = progress * blink;
-
-            // Light aura
-
             ctx.beginPath();
 
             ctx.arc(
@@ -744,12 +434,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ctx.fillStyle = 'rgba(244,223,170,.13)';
             ctx.fill();
-
-            // Light point
-
-            ctx.shadowBlur = 14;
+            ctx.shadowBlur = 12;
             ctx.shadowColor = '#f4dfaa';
-
             ctx.beginPath();
 
             ctx.arc(
@@ -762,66 +448,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ctx.fillStyle = '#fff3cf';
             ctx.fill();
-
             ctx.shadowBlur = 0;
-
         });
 
         ctx.globalAlpha = 1;
-
     }
 
-
-    // ======================================
-    // TREE STAR
-    // ======================================
-
     function drawStar(x, y, progress, time, scale) {
-
         const rotation = reducedMotion ? 0 : time * .0002;
-
-        const pulse = reducedMotion
-            ? 1
-            : 1 + Math.sin(time * .003) * .08;
-
-        const radius = 24 * progress * pulse * scale;
-
+        const pulse = reducedMotion ? 1 : 1 + Math.sin(time * .003) * .08;
+        const radius = 25 * progress * pulse * scale;
         ctx.save();
-
         ctx.translate(x, y);
         ctx.rotate(rotation);
-
-        // Outer glow
-
         ctx.shadowColor = '#f4dfaa';
-        ctx.shadowBlur = 35;
-
+        ctx.shadowBlur = 35 * scale;
         ctx.beginPath();
-
-        ctx.arc(
-            0,
-            0,
-            radius * 1.8,
-            0,
-            Math.PI * 2
-        );
-
+        ctx.arc(0, 0, radius * 1.8, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(244,223,170,.10)';
         ctx.fill();
-
-
-        // Star shape
-
         ctx.beginPath();
 
         for (let i = 0; i < 10; i++) {
-
             const angle = Math.PI * 2 * i / 10 - Math.PI / 2;
-
-            const currentRadius = i % 2 === 0
-                ? radius
-                : radius * .43;
-
+            const currentRadius = i % 2 === 0 ? radius : radius * .43;
             const pointX = Math.cos(angle) * currentRadius;
             const pointY = Math.sin(angle) * currentRadius;
 
@@ -830,304 +480,324 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 ctx.lineTo(pointX, pointY);
             }
-
         }
 
         ctx.closePath();
-
         ctx.fillStyle = '#fff1c2';
         ctx.fill();
-
         ctx.restore();
-
     }
 
-
-    // ======================================
-    // TREE TRUNK
-    // ======================================
-
     function drawTrunk(center, scale) {
-
-        const progress = clamp(
-            (treeProgress - .6) / .4
-        );
+        const progress = clamp((treeProgress - .6) / .4);
 
         if (progress <= 0) return;
 
         ctx.globalAlpha = progress;
-
-        const trunkWidth = 24 * scale;
-        const trunkHeight = 48 * scale;
-
-        const gradient = ctx.createLinearGradient(
-            center.x - trunkWidth / 2,
-            0,
-            center.x + trunkWidth / 2,
-            0
-        );
+        const trunkWidth = 28 * scale;
+        const trunkHeight = 52 * scale;
+        const trunkY = center.y + (TREE_HEIGHT / 2 - 28) * scale;
+        const gradient = ctx.createLinearGradient(center.x - trunkWidth / 2, 0, center.x + trunkWidth / 2, 0);
 
         gradient.addColorStop(0, '#382518');
         gradient.addColorStop(.5, '#805b3b');
         gradient.addColorStop(1, '#382518');
-
         ctx.fillStyle = gradient;
-
         ctx.fillRect(
             center.x - trunkWidth / 2,
-            center.y + 168 * scale,
+            trunkY,
             trunkWidth,
             trunkHeight
         );
 
         ctx.globalAlpha = 1;
+    }
+
+    function drawGiftBox(x, y, boxWidth, boxHeight, color, ribbon, progress, time) {
+        if (progress <= 0) return;
+
+        const bounce = reducedMotion ? 0 : Math.sin(time * .002 + x * .01) * 1.5;
+        const entrance = easeOutBack(progress);
+        const currentWidth = boxWidth * entrance;
+        const currentHeight = boxHeight * entrance;
+        const drawX = x - currentWidth / 2;
+        const drawY = y - currentHeight + bounce;
+        ctx.save();
+        ctx.globalAlpha = progress;
+        ctx.beginPath();
+
+        ctx.ellipse(
+            x,
+            y + 3,
+            currentWidth * .65,
+            currentHeight * .12,
+            0,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle = 'rgba(0,0,0,.35)';
+        ctx.fill();
+
+        const boxGradient = ctx.createLinearGradient(drawX, drawY, drawX + currentWidth, drawY + currentHeight);
+        boxGradient.addColorStop(0, color.light);
+        boxGradient.addColorStop(.5, color.main);
+        boxGradient.addColorStop(1, color.dark);
+        ctx.fillStyle = boxGradient;
+        ctx.fillRect(drawX, drawY, currentWidth, currentHeight);
+        ctx.strokeStyle = 'rgba(255,255,255,.25)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(drawX, drawY, currentWidth, currentHeight);
+
+        const ribbonWidth = Math.max(5, currentWidth * .16);
+        ctx.fillStyle = ribbon;
+        ctx.fillRect(x - ribbonWidth / 2, drawY, ribbonWidth, currentHeight);
+
+        ctx.fillRect(
+            drawX,
+            drawY + currentHeight * .38,
+            currentWidth,
+            Math.max(4, currentHeight * .13)
+        );
+
+        const lidHeight = Math.max(7, currentHeight * .17);
+        ctx.fillStyle = color.lid;
+
+        ctx.fillRect(
+            drawX - currentWidth * .04,
+            drawY - lidHeight * .45,
+            currentWidth * 1.08,
+            lidHeight
+        );
+
+        ctx.fillStyle = 'rgba(255,255,255,.20)';
+        ctx.fillRect(drawX, drawY - lidHeight * .45, currentWidth, 2);
+
+        const bowY = drawY - lidHeight * .45;
+
+        ctx.strokeStyle = ribbon;
+        ctx.lineWidth = Math.max(2, currentWidth * .045);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+
+        ctx.ellipse(
+            x - currentWidth * .12,
+            bowY - currentHeight * .12,
+            currentWidth * .13,
+            currentHeight * .09,
+            -.35,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(
+            x + currentWidth * .12,
+            bowY - currentHeight * .12,
+            currentWidth * .13,
+            currentHeight * .09,
+            .35,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(
+            x,
+            bowY - currentHeight * .12,
+            Math.max(2, currentWidth * .045),
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle = ribbon;
+        ctx.fill();
+        ctx.globalAlpha = progress * (.5 + Math.sin(time * .004 + x) * .5);
+        ctx.fillStyle = '#fff1c2';
+        ctx.beginPath();
+        ctx.arc(
+            drawX + currentWidth * .18,
+            drawY + currentHeight * .28,
+            1.5,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function drawGifts(center, scale, time) {
+        const giftProgress = easeOutCubic(clamp((treeProgress - .72) / .28));
+        if (giftProgress <= 0) return;
+
+        const mobile = width <= 700;
+        const baseY = center.y + (TREE_HEIGHT / 2 + 43) * scale;
+        const spacing = (mobile ? 29 : 42) * scale;
+        const smallWidth = (mobile ? 48 : 65) * scale;
+        const smallHeight = (mobile ? 39 : 52) * scale;
+        const largeWidth = (mobile ? 61 : 82) * scale;
+        const largeHeight = (mobile ? 48 : 63) * scale;
+
+        drawGiftBox(
+            center.x - spacing,
+            baseY,
+            smallWidth,
+            smallHeight,
+            {
+                light: '#42bd91',
+                main: '#1c8f6a',
+                dark: '#104b38',
+                lid: '#2ca77c'
+            },
+            '#f4dfaa',
+            giftProgress,
+            time
+        );
+
+        drawGiftBox(
+            center.x + spacing,
+            baseY,
+            largeWidth,
+            largeHeight,
+            {
+                light: '#f4dfaa',
+                main: '#c69c55',
+                dark: '#805b32',
+                lid: '#e4c783'
+            },
+            '#1c513c',
+            clamp((giftProgress - .12) / .88),
+            time
+        );
 
     }
 
-
-    // ======================================
-    // TREE ANIMATION
-    // ======================================
-
     function drawTree(time) {
-
         const elapsed = time - startTime;
-
-        const rawProgress = TREE_DURATION === 0
-            ? 1
-            : clamp(elapsed / TREE_DURATION);
-
+        const rawProgress = TREE_DURATION === 0 ? 1 : clamp(elapsed / TREE_DURATION);
         treeProgress = easeOutCubic(rawProgress);
-
         const center = getTreePosition();
+        const rotationSpeed = treeProgress < 1 ? .00045 : .00010;
+        const rotation = reducedMotion ? 0 : elapsed * rotationSpeed;
 
-        // Faster rotation while forming,
-        // slower continuous rotation afterwards.
-
-        const rotationSpeed = treeProgress < 1
-            ? .00045
-            : .00010;
-
-        const rotation = reducedMotion
-            ? 0
-            : elapsed * rotationSpeed;
-
-        drawTreeGlow(center, time);
-
+        drawTreeGlow(center, time, center.scale);
         drawTreeParticles(time, rotation, center, center.scale);
-
         drawOrnaments(time, rotation, center, center.scale);
-
         drawLights(time, rotation, center, center.scale);
-
         drawTrunk(center, center.scale);
-
-
-        // Star appears at the end.
+        drawGifts(center, center.scale, time);
 
         if (treeProgress > .92) {
-
-            const starProgress = clamp(
-                (treeProgress - .92) / .08
-            );
+            const starProgress = clamp( (treeProgress - .92) / .08 );
 
             drawStar(
                 center.x,
-                center.y - 205 * center.scale,
+                center.y - (TREE_HEIGHT / 2 + 10) * center.scale,
                 starProgress,
                 time,
                 center.scale
             );
-
         }
 
-
-        // Formation completed.
-
-        if (
-            rawProgress >= 1 &&
-            !body.classList.contains('tree-complete')
-        ) {
-
+        if ( rawProgress >= 1 && !body.classList.contains('tree-complete') ) {
             body.classList.add('tree-complete');
-
             formationContent.classList.add('is-visible');
-
         }
-
     }
 
-
-    // ======================================
-    // MAIN RENDER LOOP
-    // ======================================
-
     function animate(time) {
+        if (!isPageVisible) return;
 
+        if ( !reducedMotion && time - lastFrameTime < FRAME_INTERVAL - 1 ) {
+            animationFrame = requestAnimationFrame(animate);
+            return;
+        }
+
+        lastFrameTime = time;
         ctx.clearRect(0, 0, width, height);
 
         if (started) {
-
-            // Continuous background effects.
-
             drawSnow(time);
-
             drawAmbientParticles(time);
-
             drawShootingStars(time);
-
-            // The tree remains visible after formation.
-
             drawTree(time);
-
         }
 
         animationFrame = requestAnimationFrame(animate);
-
     }
-
-
-    // ======================================
-    // START EXPERIENCE
-    // ======================================
 
     function startExperience() {
-
         if (started) return;
-
         started = true;
-
         startTime = performance.now();
-
         body.classList.add('is-started');
-
     }
 
+    if (startButton) {
+        startButton.addEventListener('click', () => {
+            startExperience();
 
-    // ======================================
-    // BUTTON INTERACTION
-    // ======================================
+            window.setTimeout(() => {
+                document.getElementById('formation').scrollIntoView({
+                    behavior: reducedMotion ? 'auto' : 'smooth',
+                    block: 'start'
+                });
+            }, reducedMotion ? 0 : 350);
+        });
+    }
 
-    startButton.addEventListener('click', () => {
-
-        startExperience();
-
-        setTimeout(() => {
-
-            document.getElementById('formation').scrollIntoView({
-
-                behavior: reducedMotion ? 'auto' : 'smooth',
-
-                block: 'start'
-
-            });
-
-        }, reducedMotion ? 0 : 350);
-
+    let scrollStarted = false;
+    window.addEventListener('scroll', () => {
+        if (!scrollStarted && window.scrollY > 30) {
+            scrollStarted = true;
+            startExperience();
+        }
+    }, {
+        passive: true
     });
 
-
-    // ======================================
-    // SCROLL INTERACTION
-    // ======================================
-
-    window.addEventListener('scroll', () => {
-
-        if (!started && window.scrollY > 30) {
-
-            startExperience();
-
-        }
-
-    }, { passive: true });
-
-
-    // ======================================
-    // TOUCH / WHEEL INTERACTION
-    // ======================================
-
     window.addEventListener('wheel', () => {
+        startExperience();
 
-        if (!started) {
+    }, {
+        passive: true
+    });
 
-            startExperience();
-
-        }
-
-    }, { passive: true });
-
-
-    // ======================================
-    // MESSAGE REVEAL
-    // ======================================
-
-    if ('IntersectionObserver' in window) {
-
+    if ('IntersectionObserver' in window && messageSection && message) {
         const observer = new IntersectionObserver((entries) => {
-
             entries.forEach(entry => {
-
                 if (entry.isIntersecting) {
-
                     message.classList.add('is-visible');
-
                 }
-
             });
-
         }, {
-
             threshold: .15
-
         });
 
         observer.observe(messageSection);
-
-    } else {
-
+    } else if (message) {
         message.classList.add('is-visible');
-
     }
 
-
-    // ======================================
-    // INITIALIZATION
-    // ======================================
-
     resizeCanvas();
-
-    window.addEventListener('resize', resizeCanvas);
-
+    window.addEventListener('resize', resizeCanvas, { passive: true });
     animationFrame = requestAnimationFrame(animate);
 
-
-    // ======================================
-    // VISIBILITY MANAGEMENT
-    // ======================================
-
     document.addEventListener('visibilitychange', () => {
+        isPageVisible = !document.hidden;
 
-        if (document.hidden) {
-
+        if (!isPageVisible) {
             cancelAnimationFrame(animationFrame);
-
         } else {
-
+            lastFrameTime = 0;
             animationFrame = requestAnimationFrame(animate);
-
         }
-
     });
-
-
-    // ======================================
-    // CLEANUP
-    // ======================================
 
     window.addEventListener('pagehide', () => {
-
         cancelAnimationFrame(animationFrame);
-
     });
-
 });

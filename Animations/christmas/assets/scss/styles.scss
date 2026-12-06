@@ -1,30 +1,14 @@
-
-// ==========================================
-// MLA STUDIO — THE MAGIC OF CHRISTMAS
-// PREMIUM INTERACTIVE EXPERIENCE
-// ==========================================
-
-
-// COLORS
-
 $background: #07130f;
 $background-light: #0c1c15;
-
 $green: #1c8f6a;
 $green-light: #42bd91;
 $green-dark: #104b38;
-
 $gold: #d9bd7c;
 $gold-light: #f4dfaa;
-
 $white: #f5f4ee;
 $muted: #aab8ae;
-
 $serif: 'Playfair Display', Georgia, serif;
 $sans: 'DM Sans', sans-serif;
-
-
-// RESET
 
 * {
     margin: 0;
@@ -63,38 +47,27 @@ button {
 // ==========================================
 // CANVAS — ALWAYS VISIBLE
 // ==========================================
-
 #experienceCanvas {
     position: fixed;
     inset: 0;
-
     width: 100%;
     height: 100%;
-
     pointer-events: none;
-
     z-index: 1;
-
     opacity: 1;
 }
-
 
 // ==========================================
 // BACKGROUND EFFECTS
 // ==========================================
-
 .ambient {
     position: fixed;
-
     width: 500px;
     height: 500px;
-
     border-radius: 50%;
     filter: blur(140px);
-
     opacity: .10;
     pointer-events: none;
-
     z-index: 0;
 
     &--one {
@@ -113,12 +86,9 @@ button {
     &--three {
         width: 300px;
         height: 300px;
-
         background: $green-light;
-
         top: 45%;
         right: -200px;
-
         opacity: .04;
     }
 }
@@ -126,53 +96,34 @@ button {
 .background-vignette {
     position: fixed;
     inset: 0;
-
     pointer-events: none;
     z-index: 2;
 
     background:
-        radial-gradient(
-            ellipse at center,
+        radial-gradient(ellipse at center,
             transparent 35%,
-            rgba(3, 10, 7, .30) 100%
-        );
+            rgba(3, 10, 7, .30) 100%);
 }
-
-
-// ==========================================
-// EXPERIENCE
-// ==========================================
 
 .experience {
     position: relative;
     z-index: 3;
 }
 
-
-// ==========================================
-// HEADER
-// ==========================================
-
 .header {
     position: absolute;
-
     top: 0;
     left: 0;
-
     width: 100%;
     height: 95px;
-
     padding: 0 8%;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     z-index: 10;
 
     &__edition {
         color: $muted;
-
         font-size: 9px;
         letter-spacing: 2px;
 
@@ -186,7 +137,6 @@ button {
     display: flex;
     align-items: center;
     gap: 12px;
-
     text-decoration: none;
     color: $white;
 
@@ -199,7 +149,6 @@ button {
     &__divider {
         width: 1px;
         height: 22px;
-
         background: rgba(255, 255, 255, .3);
     }
 
@@ -209,75 +158,48 @@ button {
     }
 }
 
-
-// ==========================================
-// EYEBROW
-// ==========================================
-
 .eyebrow {
     display: flex;
     align-items: center;
     justify-content: center;
-
     gap: 14px;
-
     color: $gold;
-
     font-size: 9px;
     letter-spacing: 3px;
 
     span {
         width: 25px;
         height: 1px;
-
         background: $gold;
     }
 }
 
-
-// ==========================================
-// SCENE 01 — INTRO
-// ==========================================
-
 .intro {
     min-height: 100svh;
-
     position: relative;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     padding: 130px 25px 110px;
-
     text-align: center;
-
     scroll-snap-align: start;
 
     &__content {
         position: relative;
         z-index: 4;
-
         max-width: 850px;
-
         padding: 25px;
-
         animation: introAppear 1.4s ease both;
     }
 
     h1 {
         margin-top: 38px;
-
         font-family: $serif;
-
         font-size: clamp(48px, 7vw, 92px);
-
         font-weight: 500;
         letter-spacing: -3px;
         line-height: 1.12;
-
         color: $white;
-
         text-shadow: 0 5px 35px rgba(0, 0, 0, .5);
 
         em {
@@ -288,27 +210,20 @@ button {
 
     p {
         margin-top: 30px;
-
         color: #c4cec7;
-
         font-size: 14px;
         line-height: 1.8;
-
         text-shadow: 0 2px 12px rgba(0, 0, 0, .8);
     }
 
     &__bottom {
         position: absolute;
-
         bottom: 35px;
         left: 8%;
         right: 8%;
-
         display: flex;
         justify-content: space-between;
-
         color: rgba(255, 255, 255, .55);
-
         font-size: 8px;
         letter-spacing: 2px;
     }
@@ -316,14 +231,11 @@ button {
     &__decoration {
         position: absolute;
         inset: 0;
-
         pointer-events: none;
 
         span {
             position: absolute;
-
             color: $gold;
-
             animation: decorationFloat 4s infinite ease-in-out;
 
             &:nth-child(1) {
@@ -350,15 +262,12 @@ button {
 }
 
 body.is-started {
-
     .intro__content {
         opacity: 0;
         transform: translateY(-35px);
-
         transition:
             opacity .9s ease,
             transform .9s ease;
-
         pointer-events: none;
     }
 
@@ -369,91 +278,58 @@ body.is-started {
     }
 }
 
-
-// ==========================================
-// START BUTTON
-// ==========================================
-
 .start-button {
     margin-top: 42px;
-
     padding: 16px 23px;
-
     display: inline-flex;
     align-items: center;
     gap: 30px;
-
     border: 1px solid rgba(217, 189, 124, .65);
-
     background: rgba(7, 19, 15, .65);
-
     color: $white;
-
     font-size: 11px;
     letter-spacing: 1px;
-
     transition: .35s ease;
-
     backdrop-filter: blur(8px);
 
     &:hover {
         background: rgba(28, 143, 106, .3);
-
         border-color: $gold-light;
-
         transform: translateY(-4px);
-
         box-shadow: 0 8px 30px rgba(28, 143, 106, .15);
     }
 
     &__icon {
         color: $gold-light;
-
         font-size: 18px;
-
         animation: arrowDown 1.5s infinite;
     }
 }
 
-
 // ==========================================
 // SCENE 02 — FORMATION
 // ==========================================
-
 .formation {
     min-height: 115svh;
-
     position: relative;
-
     display: flex;
     justify-content: center;
     align-items: flex-end;
-
     padding: 0 25px 120px;
-
     text-align: center;
-
     scroll-snap-align: start;
 
     &__content {
         position: relative;
         z-index: 4;
-
         max-width: 650px;
-
         padding: 30px;
-
         border-radius: 4px;
-
         background: rgba(7, 19, 15, .70);
-
         border: 1px solid rgba(217, 189, 124, .12);
-
         backdrop-filter: blur(12px);
-
         opacity: 0;
         transform: translateY(35px);
-
         transition: 1.2s ease;
 
         &.is-visible {
@@ -464,13 +340,10 @@ body.is-started {
 
     h2 {
         margin-top: 25px;
-
         font-family: $serif;
         font-size: clamp(32px, 4.5vw, 55px);
-
         font-weight: 500;
         line-height: 1.25;
-
         color: $white;
 
         em {
@@ -480,60 +353,45 @@ body.is-started {
 
     p {
         margin-top: 20px;
-
         color: #d1dad3;
-
         font-size: 13px;
     }
 
     &__hint {
         position: absolute;
         bottom: 35px;
-
         display: flex;
         align-items: center;
         gap: 12px;
-
         color: rgba(255, 255, 255, .65);
-
         font-size: 8px;
         letter-spacing: 3px;
-
         transition: opacity .7s ease;
     }
 
     &__loader {
         width: 6px;
         height: 6px;
-
         border-radius: 50%;
-
         background: $gold-light;
-
         box-shadow: 0 0 12px $gold;
-
         animation: pulse 1s infinite alternate;
     }
 
     &__bottom {
         position: absolute;
-
         bottom: 65px;
         left: 8%;
         right: 8%;
-
         display: flex;
         justify-content: space-between;
-
         color: rgba(255, 255, 255, .45);
-
         font-size: 8px;
         letter-spacing: 2px;
     }
 }
 
 body.tree-complete {
-
     .formation__hint {
         opacity: 0;
     }
@@ -543,40 +401,27 @@ body.tree-complete {
 // ==========================================
 // SCENE 03 — MESSAGE
 // ==========================================
-
 .message {
     min-height: 100svh;
-
     position: relative;
     z-index: 4;
-
     padding: 120px 25px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     text-align: center;
-
     scroll-snap-align: start;
 
-    // No background sólido:
-    // el árbol y la nieve permanecen visibles.
-
     background:
-        linear-gradient(
-            180deg,
+        linear-gradient(180deg,
             rgba(7, 19, 15, .30),
-            rgba(7, 19, 15, .58)
-        );
+            rgba(7, 19, 15, .58));
 
     &__inner {
         width: 100%;
         max-width: 850px;
-
         opacity: 0;
         transform: translateY(40px);
-
         transition:
             opacity 1.2s ease,
             transform 1.2s ease;
@@ -587,69 +432,48 @@ body.tree-complete {
         }
     }
 
-    // MAIN MESSAGE CARD
-
     &__card {
         position: relative;
-
         width: 100%;
-
         padding: 65px 65px 60px;
-
-        background: rgba(5, 17, 12, .91);
-
+        background: rgba(5, 17, 12, .10);
         border: 1px solid rgba(217, 189, 124, .28);
-
         border-radius: 5px;
-
         backdrop-filter: blur(22px);
-
         box-shadow:
             0 25px 100px rgba(0, 0, 0, .55),
             inset 0 0 60px rgba(28, 143, 106, .035);
 
-        // Decorative corners
-
         &::before,
         &::after {
             content: '';
-
             position: absolute;
-
             width: 35px;
             height: 35px;
-
             border-color: rgba(217, 189, 124, .65);
             border-style: solid;
-
             pointer-events: none;
         }
 
         &::before {
             top: 14px;
             left: 14px;
-
             border-width: 1px 0 0 1px;
         }
 
         &::after {
             right: 14px;
             bottom: 14px;
-
             border-width: 0 1px 1px 0;
         }
     }
 
     h2 {
         margin-top: 35px;
-
         font-family: $serif;
-
         font-size: clamp(32px, 4.5vw, 53px);
-
         font-weight: 500;
         line-height: 1.35;
-
         color: #fffdf7;
 
         em {
@@ -659,38 +483,26 @@ body.tree-complete {
 
     p {
         max-width: 590px;
-
         margin: 25px auto 0;
-
         color: #d5ded7;
-
         font-size: 14px;
         line-height: 2;
-
         font-weight: 400;
     }
 
     &__divider {
         margin: 40px auto;
-
         display: flex;
         align-items: center;
         justify-content: center;
-
         gap: 18px;
-
         color: $gold-light;
         font-size: 20px;
 
         span {
             width: 45px;
             height: 1px;
-
-            background: linear-gradient(
-                90deg,
-                transparent,
-                $gold
-            );
+            background: linear-gradient(90deg, transparent, $gold );
 
             &:last-child {
                 transform: rotate(180deg);
@@ -704,7 +516,6 @@ body.tree-complete {
 
     &__signature {
         margin-top: 50px;
-
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -716,33 +527,25 @@ body.tree-complete {
 
         strong {
             color: $gold-light;
-
             font-family: $serif;
             font-size: 34px;
-
             font-weight: 500;
-
             animation: signatureGlow 4s infinite alternate;
         }
     }
 
     &__greeting {
         margin-top: 55px;
-
         display: flex;
         align-items: center;
         justify-content: center;
-
         gap: 20px;
-
         color: $gold-light;
-
         font-size: 10px;
         letter-spacing: 5px;
 
         span {
             font-size: 16px;
-
             animation: starTwinkle 2s infinite alternate;
         }
     }
@@ -750,14 +553,11 @@ body.tree-complete {
     &__decoration {
         position: absolute;
         inset: 0;
-
         pointer-events: none;
 
         span {
             position: absolute;
-
             color: $gold;
-
             animation: decorationFloat 4s infinite ease-in-out;
 
             &:nth-child(1) {
@@ -783,34 +583,21 @@ body.tree-complete {
     }
 }
 
-
-// ==========================================
-// FOOTER
-// ==========================================
-
 .footer {
     min-height: 110px;
-
     position: relative;
     z-index: 4;
-
     padding: 30px 8%;
-
     border-top: 1px solid rgba(255, 255, 255, .10);
-
     background: rgba(5, 17, 12, .82);
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     backdrop-filter: blur(15px);
 
     &__brand {
         color: $white;
-
         text-decoration: none;
-
         font-size: 22px;
         font-weight: 700;
 
@@ -821,25 +608,17 @@ body.tree-complete {
 
     p {
         color: $muted;
-
         font-family: $serif;
         font-style: italic;
-
         font-size: 14px;
     }
 
-    > span {
+    >span {
         color: $muted;
-
         font-size: 9px;
         letter-spacing: 2px;
     }
 }
-
-
-// ==========================================
-// KEYFRAMES
-// ==========================================
 
 @keyframes introAppear {
     from {
@@ -854,7 +633,8 @@ body.tree-complete {
 }
 
 @keyframes arrowDown {
-    0%, 100% {
+    0%,
+    100% {
         transform: translateY(0);
     }
 
@@ -874,7 +654,8 @@ body.tree-complete {
 }
 
 @keyframes decorationFloat {
-    0%, 100% {
+    0%,
+    100% {
         opacity: .35;
         transform: translateY(0) rotate(0);
     }
@@ -907,13 +688,7 @@ body.tree-complete {
     }
 }
 
-
-// ==========================================
-// RESPONSIVE
-// ==========================================
-
 @media (max-width: 900px) {
-
     .message__card {
         padding: 55px 35px;
     }
@@ -925,9 +700,7 @@ body.tree-complete {
     }
 }
 
-
 @media (max-width: 700px) {
-
     .header {
         height: 80px;
         padding: 0 6%;
@@ -966,7 +739,6 @@ body.tree-complete {
         &__bottom {
             left: 6%;
             right: 6%;
-
             font-size: 7px;
             letter-spacing: 1px;
         }
@@ -974,10 +746,11 @@ body.tree-complete {
 
     .formation {
         min-height: 120svh;
-        padding-bottom: 120px;
+        padding: 0 18px 120px;
 
         &__content {
             padding: 25px 18px;
+            max-width: 100%;
         }
 
         h2 {
@@ -987,7 +760,6 @@ body.tree-complete {
         &__bottom {
             left: 6%;
             right: 6%;
-
             font-size: 6px;
             letter-spacing: 1px;
         }
@@ -1015,7 +787,6 @@ body.tree-complete {
 
         &__greeting {
             gap: 12px;
-
             font-size: 9px;
             letter-spacing: 3px;
         }
@@ -1028,26 +799,46 @@ body.tree-complete {
     .footer {
         flex-direction: column;
         gap: 18px;
-
         padding: 35px 15px;
     }
 }
 
+@media (max-width: 380px) {
+    .header {
+        padding: 0 5%;
+    }
 
-// ==========================================
-// REDUCED MOTION
-// ==========================================
+    .header__edition {
+        font-size: 6px;
+        letter-spacing: .7px;
+    }
+
+    .intro h1 {
+        font-size: 42px;
+    }
+
+    .eyebrow {
+        gap: 8px;
+        font-size: 7px;
+        letter-spacing: 2px;
+
+        span {
+            width: 17px;
+        }
+    }
+
+    .message__card {
+        padding: 48px 17px 40px;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
         scroll-behavior: auto !important;
-
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
-
         transition-duration: .01ms !important;
     }
 }
