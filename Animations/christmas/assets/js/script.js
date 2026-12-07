@@ -9,6 +9,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!ctx) return;
     const body = document.body;
     const startButton = document.getElementById('startButton');
+    const backgroundMusic = new Audio('assets/audio/Snowman.mp3');
+    backgroundMusic.loop = true;
+    backgroundMusic.volume = 0.55;
+    backgroundMusic.preload = 'auto';
+    let musicRequested = false;
+
+    function playBackgroundMusic() {
+        if (musicRequested) return;
+        musicRequested = true;
+        const playPromise = backgroundMusic.play();
+
+        if (playPromise !== undefined) {
+            playPromise.catch(error => {
+                musicRequested = false;
+                console.warn('No se pudo reproducir la música:', error);
+            });
+        }
+    }
+
     const formationContent = document.getElementById('formationContent');
     const messageSection = document.getElementById('message');
     const message = document.querySelector('.message__inner');
@@ -691,7 +710,7 @@ document.addEventListener('DOMContentLoaded', () => {
         drawGifts(center, center.scale, time);
 
         if (treeProgress > .92) {
-            const starProgress = clamp( (treeProgress - .92) / .08 );
+            const starProgress = clamp((treeProgress - .92) / .08);
 
             drawStar(
                 center.x,
@@ -702,7 +721,7 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         }
 
-        if ( rawProgress >= 1 && !body.classList.contains('tree-complete') ) {
+        if (rawProgress >= 1 && !body.classList.contains('tree-complete')) {
             body.classList.add('tree-complete');
             formationContent.classList.add('is-visible');
         }
@@ -711,7 +730,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function animate(time) {
         if (!isPageVisible) return;
 
-        if ( !reducedMotion && time - lastFrameTime < FRAME_INTERVAL - 1 ) {
+        if (!reducedMotion && time - lastFrameTime < FRAME_INTERVAL - 1) {
             animationFrame = requestAnimationFrame(animate);
             return;
         }
@@ -730,6 +749,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function startExperience() {
+        playBackgroundMusic();
         if (started) return;
         started = true;
         startTime = performance.now();
@@ -759,9 +779,10 @@ document.addEventListener('DOMContentLoaded', () => {
         passive: true
     });
 
-    window.addEventListener('wheel', () => {
-        startExperience();
-
+    window.addEventListener('wheel', (event) => {
+        if (event.deltaY > 0) {
+            startExperience();
+        }
     }, {
         passive: true
     });

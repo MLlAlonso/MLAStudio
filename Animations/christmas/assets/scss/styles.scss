@@ -134,27 +134,23 @@ button {
 }
 
 .brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
     text-decoration: none;
-    color: $white;
+    transition: opacity .3s ease, transform .3s ease;
 
-    &__symbol {
-        font-size: 25px;
-        font-weight: 700;
-        letter-spacing: -2px;
+    &__logo {
+        display: block;
+        width: 150px;
+        height: auto;
+        max-height: 55px;
+        object-fit: contain;
+        object-position: left center;
     }
 
-    &__divider {
-        width: 1px;
-        height: 22px;
-        background: rgba(255, 255, 255, .3);
-    }
-
-    &__name {
-        font-size: 10px;
-        letter-spacing: 3px;
+    &:hover {
+        opacity: .85;
+        transform: translateY(-2px);
     }
 }
 
@@ -483,7 +479,7 @@ body.tree-complete {
 
     p {
         max-width: 590px;
-        margin: 25px auto 0;
+        margin: 20px auto 0;
         color: #d5ded7;
         font-size: 14px;
         line-height: 2;
@@ -491,7 +487,7 @@ body.tree-complete {
     }
 
     &__divider {
-        margin: 40px auto;
+        margin: 30px auto;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -596,14 +592,23 @@ body.tree-complete {
     backdrop-filter: blur(15px);
 
     &__brand {
-        color: $white;
+        display: inline-flex;
+        align-items: center;
         text-decoration: none;
-        font-size: 22px;
-        font-weight: 700;
+        transition: opacity .3s ease, transform .3s ease;
 
-        span {
-            color: $green-light;
+        &:hover {
+            opacity: .85;
+            transform: translateY(-2px);
         }
+    }
+
+    &__logo {
+        display: block;
+        width: 150px;
+        height: auto;
+        max-height: 50px;
+        object-fit: contain;
     }
 
     p {
@@ -633,6 +638,7 @@ body.tree-complete {
 }
 
 @keyframes arrowDown {
+
     0%,
     100% {
         transform: translateY(0);
@@ -654,6 +660,7 @@ body.tree-complete {
 }
 
 @keyframes decorationFloat {
+
     0%,
     100% {
         opacity: .35;
@@ -712,15 +719,9 @@ body.tree-complete {
     }
 
     .brand {
-        gap: 8px;
-
-        &__symbol {
-            font-size: 21px;
-        }
-
-        &__name {
-            font-size: 8px;
-            letter-spacing: 2px;
+        &__logo {
+            width: 100px;
+            max-height: 40px;
         }
     }
 
@@ -833,6 +834,7 @@ body.tree-complete {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
@@ -840,5 +842,32 @@ body.tree-complete {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
+    }
+}
+
+
+.music-player {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 200px;
+    height: 200px;
+    z-index: 1000;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #07130f;
+
+    iframe {
+        display: block;
+        width: 200px;
+        height: 200px;
+        border: 0;
+    }
+
+    @media (max-width: 700px) {
+        right: 10px;
+        bottom: 10px;
+        transform: scale(.85);
+        transform-origin: bottom right;
     }
 }

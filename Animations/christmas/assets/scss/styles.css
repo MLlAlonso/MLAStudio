@@ -111,25 +111,24 @@ button {
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
   text-decoration: none;
-  color: #f5f4ee;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
-.brand__symbol {
-  font-size: 25px;
-  font-weight: 700;
-  letter-spacing: -2px;
+.brand__logo {
+  display: block;
+  width: 150px;
+  height: auto;
+  max-height: 55px;
+  -o-object-fit: contain;
+     object-fit: contain;
+  -o-object-position: left center;
+     object-position: left center;
 }
-.brand__divider {
-  width: 1px;
-  height: 22px;
-  background: rgba(255, 255, 255, 0.3);
-}
-.brand__name {
-  font-size: 10px;
-  letter-spacing: 3px;
+.brand:hover {
+  opacity: 0.85;
+  transform: translateY(-2px);
 }
 
 .eyebrow {
@@ -405,14 +404,14 @@ body.tree-complete .formation__hint {
 }
 .message p {
   max-width: 590px;
-  margin: 25px auto 0;
+  margin: 20px auto 0;
   color: #d5ded7;
   font-size: 14px;
   line-height: 2;
   font-weight: 400;
 }
 .message__divider {
-  margin: 40px auto;
+  margin: 30px auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -503,13 +502,22 @@ body.tree-complete .formation__hint {
   backdrop-filter: blur(15px);
 }
 .footer__brand {
-  color: #f5f4ee;
+  display: inline-flex;
+  align-items: center;
   text-decoration: none;
-  font-size: 22px;
-  font-weight: 700;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
-.footer__brand span {
-  color: #42bd91;
+.footer__brand:hover {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
+.footer__logo {
+  display: block;
+  width: 150px;
+  height: auto;
+  max-height: 50px;
+  -o-object-fit: contain;
+     object-fit: contain;
 }
 .footer p {
   color: #aab8ae;
@@ -596,15 +604,9 @@ body.tree-complete .formation__hint {
     font-size: 7px;
     letter-spacing: 1px;
   }
-  .brand {
-    gap: 8px;
-  }
-  .brand__symbol {
-    font-size: 21px;
-  }
-  .brand__name {
-    font-size: 8px;
-    letter-spacing: 2px;
+  .brand__logo {
+    width: 100px;
+    max-height: 40px;
   }
   .intro {
     padding: 110px 18px;
@@ -700,5 +702,30 @@ body.tree-complete .formation__hint {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+.music-player {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 200px;
+  height: 200px;
+  z-index: 1000;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #07130f;
+}
+.music-player iframe {
+  display: block;
+  width: 200px;
+  height: 200px;
+  border: 0;
+}
+@media (max-width: 700px) {
+  .music-player {
+    right: 10px;
+    bottom: 10px;
+    transform: scale(0.85);
+    transform-origin: bottom right;
   }
 }/*# sourceMappingURL=styles.css.map */
